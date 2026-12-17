@@ -1,4 +1,4 @@
-# Pothole Detection
+# Pothole-detection
 
 A Flask web app that detects potholes in road images and generates incident reports.
 
