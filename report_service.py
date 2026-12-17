@@ -9,6 +9,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import cv2
 import joblib
@@ -609,7 +610,7 @@ def _generate_summary_pdf_unlocked(output_pdf_path: str | None = None) -> str:
     pdf.alias_nb_pages()
     pdf.add_page()
 
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now_str = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
     unique_locations = len(
         {
             r.get("road_location", "").strip().lower()
@@ -939,7 +940,7 @@ def record_pothole_detection(
     with _STORAGE_LOCK:
         ensure_storage_dirs()
 
-        now = datetime.now()
+        now = datetime.now(ZoneInfo("Asia/Kolkata"))
         date_prefix = now.strftime("%Y%m%d")
         ts_compact = now.strftime("%Y%m%d_%H%M%S")
         ts_human = now.strftime("%Y-%m-%d %H:%M:%S")
