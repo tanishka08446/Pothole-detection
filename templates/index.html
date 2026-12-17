@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pothole Detection &amp; Reporting Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-elevated: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --info: #3b82f6;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #0f172a;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #dc2626;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-elevated);
+      border-color: #475569;
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-ghost-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 26px auto;
+      padding: 0 22px 56px;
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.84);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-subtitle {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Mode switcher tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .dropzone {
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.45);
+      transition: all 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .dropzone-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .dropzone h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* Camera capture box */
+    .camera-panel {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .camera-viewport {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090d16;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .camera-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .camera-placeholder {
+      color: var(--muted);
+      font-size: 0.83rem;
+      text-align: center;
+      padding: 18px;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-box {
+      margin-top: 16px;
+      display: none;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1120;
+    }
+
+    .preview-box img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .result-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .result-banner.pothole {
+      display: block;
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .result-banner.normal {
+      display: block;
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.96rem;
+      gap: 8px;
+    }
+
+    .result-banner.pothole .result-header {
+      color: #fca5a5;
+    }
+    .result-banner.normal .result-header {
+      color: #6ee7b7;
+    }
+
+    .result-meta {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Step 1-4 Workflow Steps Pill Indicator */
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .wf-step {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 6px;
+      text-align: center;
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .wf-step.active {
+      border-color: var(--accent);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .wf-step.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Step 1 Location Prompt Form */
+    .location-prompt {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      display: none;
+      animation: slideIn 0.22s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .location-prompt h4 {
+      font-size: 0.95rem;
+      color: #fcd34d;
+      margin-bottom: 4px;
+    }
+
+    .location-prompt p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.87rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="search"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 56px;
+    }
+
+    .saved-confirmation {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: none;
+    }
+
+    .saved-confirmation h4 {
+      color: #6ee7b7;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+    }
+
+    .saved-checklist {
+      list-style: none;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .saved-checklist li {
+      margin-bottom: 4px;
+    }
+
+    /* Stats & Table Section */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-item {
+      display: grid;
+      grid-template-columns: 104px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+
+    .record-item:hover {
+      border-color: #475569;
+    }
+
+    @media (max-width: 680px) {
+      .record-item {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .workflow-steps {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .record-thumb {
+      width: 104px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+    }
+
+    .record-info h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+
+    .record-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-id {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
+
+    .badge-conf {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .badge-priority-High {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .badge-priority-Moderate {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+
+    .badge-priority-Low {
+      background: rgba(59, 130, 246, 0.18);
+      color: #bfdbfe;
+    }
+
+    .record-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .record-notes {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    .record-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 122px;
+    }
+
+    .record-actions-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .record-actions-row .btn {
+      flex: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .toast-error {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.83rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">PD</div>
+      <div>
+        <h1>Pothole Detection &amp; Reporting System</h1>
+        <p>Automated Road Inspection, Location Prompt, Evidence Recording &amp; Report Generator</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/api/reports/summary.pdf?download=0" target="_blank" class="btn btn-outline">
+        View Summary PDF
+      </a>
+      <a href="/api/reports/summary.pdf?download=1" class="btn btn-primary">
+        Download Summary PDF
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Image Upload / Live Camera & 4-Step Detection Workflow -->
+    <section class="card">
+      <div class="card-title">Road Surface Scanner</div>
+      <p class="card-subtitle">
+        Scan a road photo or live camera frame. Whenever a pothole is detected, the system asks for the road location, records the image, saves the result, and generates a report.
+      </p>
+
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabUpload">Upload Road Image</button>
+        <button type="button" class="mode-tab" id="tabCamera">Live Camera Capture</button>
+      </div>
+
+      <!-- Mode 1: File Dropzone -->
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon">&#128247;</div>
+        <h3>Click or drag &amp; drop a road image here</h3>
+        <p>Supports JPG, JPEG, PNG, BMP, WEBP</p>
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.webp" />
+      </div>
+
+      <!-- Mode 2: Browser Webcam Capture -->
+      <div class="camera-panel" id="cameraPanel">
+        <div class="camera-viewport">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            Click <strong>Start Camera</strong> to stream road video from your webcam or phone camera.
+          </div>
+        </div>
+        <div class="camera-controls">
+          <button type="button" class="btn btn-outline btn-sm" id="startCamBtn">Start Camera</button>
+          <button type="button" class="btn btn-primary btn-sm" id="captureCamBtn" disabled style="flex: 1;">
+            Capture &amp; Detect Pothole
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="stopCamBtn" disabled>Stop</button>
+        </div>
+        <canvas id="cameraCanvas" style="display: none;"></canvas>
+      </div>
+
+      <div class="toast-error" id="errorBox"></div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" src="" alt="Road preview" />
+      </div>
+
+      <div class="result-banner" id="resultBanner">
+        <div class="result-header">
+          <span id="resultLabel"></span>
+          <span id="resultConf"></span>
+        </div>
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+
+      <!-- Step 1-4 Prompt Form whenever a pothole is detected -->
+      <form class="location-prompt" id="locationForm">
+        <div class="workflow-steps">
+          <div class="wf-step active">1. Location</div>
+          <div class="wf-step">2. Record Img</div>
+          <div class="wf-step">3. Save Result</div>
+          <div class="wf-step">4. Report</div>
+        </div>
+
+        <h4>&#9888;&#65039; Pothole Detected — Enter Road Location</h4>
+        <p>Enter the road/street name and area (or click <strong>Detect Location</strong> to fill the place name automatically) to record this image, save the result, and generate a report.</p>
+
+        <div class="form-group">
+          <label for="roadLocationInput">Road / Location Name *</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="roadLocationInput"
+              placeholder="e.g., MG Road, Shivajinagar, Pune"
+              required
+            />
+            <button type="button" class="btn btn-outline btn-sm" id="gpsBtn" title="Auto-detect street and area name" style="white-space: nowrap;">
+              &#128205; Detect Location
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notesInput">Inspector Notes (Optional)</label>
+          <textarea
+            id="notesInput"
+            placeholder="e.g., Deep pothole in left lane causing vehicles to swerve"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-danger" id="recordBtn" style="width: 100%;">
+          Record Image, Save Result &amp; Generate Report
+        </button>
+      </form>
+
+      <!-- Step 2-4 Completion Summary & Report Links -->
+      <div class="saved-confirmation" id="savedConfirmation">
+        <div class="workflow-steps">
+          <div class="wf-step done">&#10003; 1. Location</div>
+          <div class="wf-step done">&#10003; 2. Recorded</div>
+          <div class="wf-step done">&#10003; 3. Saved</div>
+          <div class="wf-step done">&#10003; 4. Report</div>
+        </div>
+        <h4>&#9989; Pothole Recorded &amp; Report Generated</h4>
+        <ul class="saved-checklist">
+          <li>&#10003; <strong>1. Location:</strong> <span id="savedLocText"></span></li>
+          <li>&#10003; <strong>2. Recorded Image:</strong> <code id="savedImgText"></code></li>
+          <li>&#10003; <strong>3. Saved Result:</strong> <span id="savedIdText"></span> (JSON &amp; CSV updated)</li>
+          <li>&#10003; <strong>4. Generated Report:</strong> Incident PDF, TXT &amp; Summary PDF ready</li>
+        </ul>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a id="viewPdfLink" href="#" target="_blank" class="btn btn-primary btn-sm">
+            Open PDF Report
+          </a>
+          <a id="downloadPdfLink" href="#" class="btn btn-outline btn-sm">
+            Download PDF
+          </a>
+          <a id="viewTxtLink" href="#" target="_blank" class="btn btn-outline btn-sm">
+            TXT Report
+          </a>
+          <a id="viewAnnotatedLink" href="#" target="_blank" class="btn btn-outline btn-sm">
+            Stamped Image
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Recorded Detections & Reports Dashboard -->
+    <section class="card">
+      <div class="card-title">
+        <span>Recorded Pothole Detections &amp; Reports</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="/api/reports/detections.csv" class="btn btn-outline btn-sm" id="csvExportBtn">
+            Export CSV
+          </a>
+          <a href="/api/reports/detections.json" class="btn btn-outline btn-sm" id="jsonExportBtn">
+            Export JSON
+          </a>
+        </div>
+      </div>
+      <p class="card-subtitle">
+        Persistent log of all detected potholes with road locations, recorded evidence images, and generated inspection reports.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Recorded Potholes</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unique Locations</div>
+          <div class="stat-value" id="statLocations">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg. Confidence</div>
+          <div class="stat-value" id="statAvgConf">0%</div>
+        </div>
+      </div>
+
+      <div class="toolbar-row" id="searchToolbar" style="display: none;">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Filter by road location, detection ID, priority, or notes..."
+        />
+      </div>
+
+      <div class="records-list" id="recordsContainer"></div>
+    </section>
+  </main>
+
+  <script id="initialRecordsData" type="application/json">{{ initial_records | tojson }}</script>
+  <script>
+    let allRecords = [];
+    try {
+      const rawInit = document.getElementById("initialRecordsData");
+      allRecords = rawInit && rawInit.textContent ? JSON.parse(rawInit.textContent) : [];
+    } catch (_) {
+      allRecords = [];
+    }
+    let currentPendingToken = null;
+    let cameraStream = null;
+
+    const tabUpload = document.getElementById("tabUpload");
+    const tabCamera = document.getElementById("tabCamera");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const cameraPanel = document.getElementById("cameraPanel");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+    const cameraCanvas = document.getElementById("cameraCanvas");
+    const startCamBtn = document.getElementById("startCamBtn");
+    const captureCamBtn = document.getElementById("captureCamBtn");
+    const stopCamBtn = document.getElementById("stopCamBtn");
+
+    const errorBox = document.getElementById("errorBox");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultLabel = document.getElementById("resultLabel");
+    const resultConf = document.getElementById("resultConf");
+    const resultMeta = document.getElementById("resultMeta");
+    const locationForm = document.getElementById("locationForm");
+    const roadLocationInput = document.getElementById("roadLocationInput");
+    const notesInput = document.getElementById("notesInput");
+    const recordBtn = document.getElementById("recordBtn");
+    const gpsBtn = document.getElementById("gpsBtn");
+    const savedConfirmation = document.getElementById("savedConfirmation");
+    const recordsContainer = document.getElementById("recordsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const searchToolbar = document.getElementById("searchToolbar");
+
+    function showError(msg) {
+      if (!msg) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+        return;
+      }
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      try {
+        return text ? JSON.parse(text) : {};
+      } catch (_) {
+        return {
+          error: res.status === 413
+            ? "Image file is too large (maximum allowed size is 25 MB)."
+            : `Server returned unexpected status (${res.status}).`
+        };
+      }
+    }
+
+    // Mode switching (Upload vs Live Camera)
+    tabUpload.addEventListener("click", () => {
+      tabUpload.classList.add("active");
+      tabCamera.classList.remove("active");
+      dropzone.style.display = "block";
+      cameraPanel.style.display = "none";
+      stopCameraStream();
+    });
+
+    tabCamera.addEventListener("click", () => {
+      tabCamera.classList.add("active");
+      tabUpload.classList.remove("active");
+      dropzone.style.display = "none";
+      cameraPanel.style.display = "block";
+    });
+
+    async function startCameraStream() {
+      showError("");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError("Camera access is not supported in this browser.");
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        cameraVideo.srcObject = cameraStream;
+        cameraVideo.style.display = "block";
+        cameraPlaceholder.style.display = "none";
+        startCamBtn.disabled = true;
+        captureCamBtn.disabled = false;
+        stopCamBtn.disabled = false;
+      } catch (err) {
+        showError("Could not access camera. Check browser permissions or use Image Upload.");
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+      cameraVideo.style.display = "none";
+      cameraPlaceholder.style.display = "block";
+      startCamBtn.disabled = false;
+      captureCamBtn.disabled = true;
+      stopCamBtn.disabled = true;
+    }
+
+    startCamBtn.addEventListener("click", startCameraStream);
+    stopCamBtn.addEventListener("click", stopCameraStream);
+    window.addEventListener("beforeunload", stopCameraStream);
+
+    captureCamBtn.addEventListener("click", () => {
+      if (!cameraStream || !cameraVideo.videoWidth) return;
+      cameraCanvas.width = cameraVideo.videoWidth;
+      cameraCanvas.height = cameraVideo.videoHeight;
+      const ctx = cameraCanvas.getContext("2d");
+      ctx.drawImage(cameraVideo, 0, 0);
+      cameraCanvas.toBlob(blob => {
+        if (!blob) return;
+        const ts = new Date().toISOString().replace(/[:.]/g, "-");
+        const capturedFile = new File([blob], `camera_capture_${ts}.jpg`, { type: "image/jpeg" });
+        handleFileUpload(capturedFile, "Live Camera Capture");
+      }, "image/jpeg", 0.92);
+    });
+
+    function renderRecords() {
+      document.getElementById("statTotal").textContent = allRecords.length;
+      const uniqueLocs = new Set(
+        allRecords.map(r => (r.road_location || "").trim().toLowerCase()).filter(Boolean)
+      );
+      document.getElementById("statLocations").textContent = uniqueLocs.size;
+
+      const avg = allRecords.length
+        ? (allRecords.reduce((acc, r) => acc + Number(r.confidence_pct || 0), 0) / allRecords.length).toFixed(1)
+        : "0";
+      document.getElementById("statAvgConf").textContent = avg + "%";
+
+      document.getElementById("csvExportBtn").style.display = allRecords.length ? "inline-flex" : "none";
+      document.getElementById("jsonExportBtn").style.display = allRecords.length ? "inline-flex" : "none";
+      searchToolbar.style.display = allRecords.length ? "flex" : "none";
+
+      if (!allRecords.length) {
+        recordsContainer.innerHTML = `
+          <div class="empty-state">
+            <strong>No potholes recorded yet.</strong>
+            <p style="font-size: 0.83rem; margin-top: 4px;">
+              Scan a road image or live camera frame on the left. Whenever a pothole is detected, enter its road location to record the image, save the result, and generate a report.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const query = (searchInput.value || "").trim().toLowerCase();
+      const filtered = query
+        ? allRecords.filter(r =>
+            [r.detection_id, r.road_location, r.notes, r.severity, r.timestamp, r.source_mode]
+              .some(v => String(v || "").toLowerCase().includes(query))
+          )
+        : allRecords;
+
+      if (!filtered.length) {
+        recordsContainer.innerHTML = `
+          <div class="empty-state">
+            <strong>No matching records for "${escapeHtml(searchInput.value)}".</strong>
+          </div>
+        `;
+        return;
+      }
+
+      recordsContainer.innerHTML = filtered.map(rec => {
+        const recImg = rec.recorded_image || "";
+        const recPdf = rec.pdf_report || "";
+        const imgUrl = rec.image_url || (recImg ? `/records/images/${encodeURIComponent(recImg)}` : "");
+        const stampedUrl = rec.annotated_image_url || imgUrl;
+        const pdfUrl = rec.pdf_url || (recPdf ? `/records/reports/${encodeURIComponent(recPdf)}` : "#");
+        const txtUrl = rec.txt_url || (rec.txt_report ? `/records/reports/${encodeURIComponent(rec.txt_report)}` : "");
+        const allowedPriorities = ["High", "Moderate", "Low"];
+        const severity = allowedPriorities.includes(rec.severity) ? rec.severity : "Moderate";
+        const notesHtml = rec.notes
+          ? `<div class="record-notes">"${escapeHtml(rec.notes)}"</div>`
+          : "";
+        const txtBtnHtml = txtUrl
+          ? `<a href="${escapeHtml(txtUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="View plain-text report">TXT</a>`
+          : "";
+
+        return `
+          <div class="record-item">
+            <a href="${escapeHtml(stampedUrl)}" target="_blank" rel="noopener" title="Open recorded stamped evidence image">
+              <img class="record-thumb" src="${escapeHtml(imgUrl)}" alt="Recorded pothole" />
+            </a>
+            <div class="record-info">
+              <div class="record-badges">
+                <span class="badge badge-id">${escapeHtml(rec.detection_id)}</span>
+                <span class="badge badge-conf">${Number(rec.confidence_pct || 0).toFixed(1)}% Conf.</span>
+                <span class="badge badge-priority-${severity}">${severity} Priority</span>
+              </div>
+              <h4>&#128205; ${escapeHtml(rec.road_location)}</h4>
+              <div class="record-meta">
+                ${escapeHtml(rec.timestamp)} &bull; ${escapeHtml(rec.source_mode || "Image Upload")} (${escapeHtml(rec.original_filename)})
+              </div>
+              ${notesHtml}
+            </div>
+            <div class="record-actions">
+              <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                View PDF Report
+              </a>
+              <div class="record-actions-row">
+                <a href="${escapeHtml(pdfUrl)}?download=1" class="btn btn-outline btn-sm" title="Download PDF">
+                  PDF &#8595;
+                </a>
+                ${txtBtnHtml}
+                <button type="button" class="btn btn-ghost-danger btn-sm" data-delete-id="${escapeHtml(rec.detection_id)}" title="Delete record">
+                  &#10005;
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    recordsContainer.addEventListener("click", e => {
+      const btn = e.target.closest("[data-delete-id]");
+      if (btn) {
+        const id = btn.getAttribute("data-delete-id");
+        if (id) deleteRecord(id);
+      }
+    });
+
+    searchInput.addEventListener("input", renderRecords);
+
+    async function refreshRecords() {
+      try {
+        const res = await fetch("/api/detections");
+        const data = await parseJsonSafe(res);
+        if (res.ok && Array.isArray(data.records)) {
+          allRecords = data.records;
+          renderRecords();
+        }
+      } catch (_) {}
+    }
+
+    async function deleteRecord(detectionId) {
+      if (!confirm(`Delete record ${detectionId} and its saved report files?`)) return;
+      try {
+        const res = await fetch(`/api/detections/${encodeURIComponent(detectionId)}`, {
+          method: "DELETE"
+        });
+        if (res.ok) {
+          await refreshRecords();
+        } else {
+          const data = await parseJsonSafe(res);
+          showError(data.error || "Could not delete record.");
+        }
+      } catch (_) {
+        showError("Network error while deleting record.");
+      }
+    }
+
+    async function handleFileUpload(file, sourceMode = "Image Upload") {
+      if (!file) return;
+      showError("");
+      savedConfirmation.style.display = "none";
+      locationForm.style.display = "none";
+      resultBanner.className = "result-banner";
+      currentPendingToken = null;
+
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("source_mode", sourceMode);
+
+      dropzone.style.opacity = "0.6";
+      try {
+        const res = await fetch("/api/detect", {
+          method: "POST",
+          body: formData
+        });
+        const data = await parseJsonSafe(res);
+        if (!res.ok) {
+          showError(data.error || "Failed to analyze image.");
+          return;
+        }
+
+        if (data.preview_data_url) {
+          previewImg.src = data.preview_data_url;
+          previewBox.style.display = "block";
+        }
+
+        resultLabel.textContent = data.is_pothole
+          ? `POTHOLE DETECTED (${data.severity || "Moderate"} Priority)`
+          : "NORMAL ROAD (No Pothole)";
+        resultConf.textContent = `${Number(data.confidence_pct).toFixed(1)}% confidence`;
+        resultMeta.textContent = `${sourceMode}: ${data.original_filename} (${data.image_width}x${data.image_height}px)`;
+
+        if (data.is_pothole) {
+          resultBanner.className = "result-banner pothole";
+          currentPendingToken = data.pending_token;
+          roadLocationInput.value = "";
+          notesInput.value = "";
+          locationForm.style.display = "block";
+          setTimeout(() => roadLocationInput.focus(), 80);
+        } else {
+          resultBanner.className = "result-banner normal";
+        }
+      } catch (err) {
+        showError("Network error while analyzing image.");
+      } finally {
+        dropzone.style.opacity = "1";
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", e => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileUpload(e.target.files[0], "Image Upload");
+        fileInput.value = "";
+      }
+    });
+
+    dropzone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileUpload(e.dataTransfer.files[0], "Image Upload");
+      }
+    });
+
+    async function resolvePlaceNameFromCoords(lat, lng) {
+      // 1. Server-side street-level reverse geocoding (OpenStreetMap Nominatim + fallback)
+      try {
+        const res = await fetch(`/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.location_name) return data.location_name;
+        }
+      } catch (_) {}
+
+      // 2. Direct browser fallback (BigDataCloud locality/city lookup)
+      try {
+        const res = await fetch(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=en`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const parts = [data.locality, data.city, data.principalSubdivision]
+            .map(s => (s || "").trim())
+            .filter(Boolean);
+          const unique = [...new Set(parts)];
+          if (unique.length) return unique.join(", ");
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    gpsBtn.addEventListener("click", () => {
+      showError("");
+      if (!navigator.geolocation) {
+        showError("Geolocation is not supported by your browser. Please type the road location name.");
+        return;
+      }
+      gpsBtn.disabled = true;
+      gpsBtn.textContent = "Finding place...";
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const placeName = await resolvePlaceNameFromCoords(lat, lng);
+          if (placeName) {
+            roadLocationInput.value = placeName;
+            roadLocationInput.focus();
+          } else {
+            showError("Could not look up street name (check internet connection). Please type the road location name.");
+          }
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = "\uD83D\uDCCD Detect Location";
+        },
+        () => {
+          showError("Location permission denied or unavailable. Please type the road location name manually.");
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = "\uD83D\uDCCD Detect Location";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    locationForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      showError("");
+      const loc = roadLocationInput.value.trim();
+      if (!loc) {
+        showError("Please enter the road location.");
+        roadLocationInput.focus();
+        return;
+      }
+      if (!currentPendingToken) {
+        showError("Session expired. Please scan the image again.");
+        return;
+      }
+
+      recordBtn.disabled = true;
+      recordBtn.textContent = "Recording Image, Saving & Generating Report...";
+      try {
+        const res = await fetch("/api/record", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pending_token: currentPendingToken,
+            road_location: loc,
+            notes: notesInput.value.trim()
+          })
+        });
+        const data = await parseJsonSafe(res);
+        if (!res.ok) {
+          showError(data.error || "Failed to record pothole detection.");
+          return;
+        }
+
+        const rec = data.record;
+        locationForm.style.display = "none";
+        currentPendingToken = null;
+
+        document.getElementById("savedLocText").textContent = rec.road_location;
+        document.getElementById("savedImgText").textContent = rec.recorded_image;
+        document.getElementById("savedIdText").textContent = `${rec.detection_id} (${Number(rec.confidence_pct).toFixed(1)}%, ${rec.severity} Priority)`;
+        document.getElementById("viewPdfLink").href = rec.pdf_url;
+        document.getElementById("downloadPdfLink").href = `${rec.pdf_url}?download=1`;
+        document.getElementById("viewTxtLink").href = rec.txt_url || rec.pdf_url;
+        document.getElementById("viewAnnotatedLink").href = rec.annotated_image_url || rec.image_url;
+        savedConfirmation.style.display = "block";
+
+        await refreshRecords();
+      } catch (err) {
+        showError("Error while saving detection record.");
+      } finally {
+        recordBtn.disabled = false;
+        recordBtn.textContent = "Record Image, Save Result & Generate Report";
+      }
+    });
+
+    renderRecords();
+  </script>
+</body>
+</html>
